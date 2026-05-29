@@ -1,0 +1,147 @@
+@startuml
+' Упрощенная диаграмма классов - основные сущности системы
+title Упрощенная диаграмма классов - Основные сущности
+
+package "Сущности" {
+  class User {
+    - id: Long
+    - username: String
+    - role: String
+    - restId: Long
+  }
+
+  class Restaurant {
+    - id: Long
+    - name: String
+    - address: String
+  }
+
+  class Dish {
+    - id: Long
+    - description: String
+    - price: double
+    - available: boolean
+    - categoryId: Long
+    - time: int
+  }
+
+  class Category {
+    - id: Long
+    - description: String
+  }
+
+  class Ingredient {
+    - id: Long
+    - description: String
+    - unitPrice: double
+    - unit: String
+  }
+
+  class DishComposition {
+    - id: Long
+    - dishId: Long
+    - ingredientId: Long
+    - quantity: double
+  }
+
+  class Order {
+    - id: Long
+    - userId: Long
+    - restarauntId: Long
+    - status: String
+    - totalAmount: double
+    - tableNumber: int
+    - createdAt: LocalDateTime
+  }
+
+  class OrderItem {
+    - id: Long
+    - dishId: Long
+    - orderId: Long
+    - quantity: int
+    - notes: String
+  }
+}
+
+package "Сервисы" {
+  class DishService {
+    + getAllDishes()
+    + getDishById()
+    + createDish()
+    + updateDish()
+    + deleteDish()
+  }
+
+  class OrderService {
+    + getAllOrders()
+    + getOrderById()
+    + createOrder()
+    + updateOrder()
+  }
+
+  class UserService {
+    + getUserByUsername()
+    + getAllUsers()
+    + addUser()
+    + updateUser()
+    + deleteUser()
+  }
+
+  class IngredientService {
+    + getAllIngredients()
+    + addIngredient()
+    + updateIngredient()
+    + deleteIngredient()
+  }
+}
+
+package "Контроллеры" {
+  class DishController
+  class OrderController
+  class UserController
+  class IngredientController
+}
+
+package "Репозитории" {
+  interface DishRepository
+  interface OrderRepository
+  interface UserRepository
+  interface IngredientRepository
+  interface CategoryRepository
+}
+
+' Отношения между сущностями
+Restaurant "1" --o{ "many" User : работает
+Restaurant "1" --o{ "many" Order : принимает
+Category "1" --o{ "many" Dish : содержит
+Dish "1" --o{ "many" DishComposition : состоит из
+Ingredient "1" --o{ "many" DishComposition : используется в
+Order "1" --o{ "many" OrderItem : включает
+Dish "1" --o{ "many" OrderItem : заказывается
+User "1" --o{ "many" Order : создает
+
+' Связи сервисов с репозиториями
+DishService ..> DishRepository : использует
+OrderService ..> OrderRepository : использует
+UserService ..> UserRepository : использует
+IngredientService ..> IngredientRepository : использует
+
+' Связи контроллеров с сервисами
+DishController ..> DishService : вызывает
+OrderController ..> OrderService : вызывает
+UserController ..> UserService : вызывает
+IngredientController ..> IngredientRepository : вызывает
+
+' Связи сущностей с репозиториями
+DishRepository ..> Dish : работает с
+OrderRepository ..> Order : работает с
+UserRepository ..> User : работает с
+IngredientRepository ..> Ingredient : работает с
+CategoryRepository ..> Category : работает с
+
+note top of Dish : Блюдо
+note top of Order : Заказ
+note top of User : Пользователь
+note top of Restaurant : Ресторан
+
+@enduml

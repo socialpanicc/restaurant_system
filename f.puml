@@ -1,0 +1,544 @@
+@startuml
+class com.system.rest.entities.Dish {
+- Long id
+- String description
+- boolean available
+- Category category
+- Long categoryId
+- int time
+- List<DishComposition> dishCompositions
+- double price
++ double getPrice()
++ void setPrice(double)
++ Long getCategoryId()
++ void setCategoryId(Long)
++ List<DishComposition> getDishCompositions()
++ void setDishCompositions(List<DishComposition>)
++ Long getId()
++ void setId(Long)
++ String getDescription()
++ void setDescription(String)
++ boolean isAvailable()
++ void setAvailable(boolean)
++ Category getCategory()
++ void setCategory(Category)
++ int getTime()
++ void setTime(int)
+}
+
+
+class com.system.rest.services.RestarauntService {
+- RestaurantRepository restaurantRepository
++ List<Restaurant> getAll()
+}
+
+
+class com.system.rest.entities.Restaurant {
+~ Long id
+~ String address
+~ boolean isActive
+~ String name
++ Long getId()
++ void setId(Long)
++ String getAddress()
++ void setAddress(String)
++ boolean isActive()
++ void setActive(boolean)
++ String getName()
++ void setName(String)
+}
+
+
+class com.system.rest.entities.MyUserDetails {
+- User user
++ Collection<? extends GrantedAuthority> getAuthorities()
++ String getPassword()
++ String getUsername()
++ User getUser()
+}
+
+
+class com.system.rest.entities.dto.DishDto {
+- Long id
+- String description
+- boolean available
+- String categoryName
+- Long categoryId
+- int cookingTime
+- double price
+- List<com.system.rest.dto.DishCompositionDto> compositions
++ Long getId()
++ void setId(Long)
++ double getPrice()
++ void setPrice(double)
++ String getDescription()
++ void setDescription(String)
++ boolean isAvailable()
++ void setAvailable(boolean)
++ String getCategoryName()
++ void setCategoryName(String)
++ Long getCategoryId()
++ void setCategoryId(Long)
++ int getCookingTime()
++ void setCookingTime(int)
++ List<com.system.rest.dto.DishCompositionDto> getCompositions()
++ void setCompositions(List<com.system.rest.dto.DishCompositionDto>)
+}
+
+
+interface com.system.rest.repositories.OrderRepository {
+~ List<Order> findAll()
+}
+
+class com.system.rest.entities.Category {
+- Long id
+- String description
++ Long getId()
++ void setId(Long)
++ String getDescription()
++ void setDescription(String)
+}
+
+
+interface com.system.rest.repositories.IngredientRepository {
++ Ingredient save(Ingredient)
++ void delete(Ingredient)
++ Ingredient findByDescription(String)
++ List<Ingredient> findAll()
+}
+
+class com.system.rest.entities.DishComposition {
+- Long id
+- Long dishId
+- Long ingredientId
+- double quantity
+- Ingredient ingredient
++ Ingredient getIngredient()
++ void setIngredient(Ingredient)
++ Long getId()
++ void setId(Long)
++ Long getIngredientId()
++ void setIngredientId(Long)
++ double getQuantity()
++ void setQuantity(double)
++ Long getDishId()
++ void setDishId(Long)
+}
+
+
+class com.system.rest.services.IngredientService {
+- IngredientRepository ingredientRepository
++ Ingredient addNewIngredient(Ingredient)
++ Ingredient updateIngredient(Ingredient)
++ void deleteIngredient(Ingredient)
++ List<Ingredient> getAllIngredients()
++ Ingredient update(Ingredient)
+}
+
+
+class com.system.rest.services.OrderItemService {
+- OrderItemRepository orderItemRepository
++ List<OrderItemDto> getItemsByOrderId(Long)
++ OrderItemDto getItemById(Long)
+- OrderItemDto convertToDto(OrderItem)
++ OrderItem createItem(OrderItem)
++ OrderItemDto updateItem(OrderItem)
++ void delete(OrderItem)
++ void deleteAllByOrderId(Long)
++ List<OrderItem> getAllForDeleting(Long)
+}
+
+
+class com.system.rest.RestApplication {
++ {static} void main(String[])
+}
+
+class com.system.rest.controllers.IngredientController {
+- IngredientService ingredientService
++ ResponseEntity getAllingredients()
++ void deleteIngredient(Ingredient)
++ void create(Ingredient)
++ Ingredient update(Ingredient)
+}
+
+
+class com.system.rest.entities.dto.OrderItemDto {
+- Long id
+- String dishName
+- double dishPrice
+- Long orderId
+- int quantity
+- String notes
++ double getDishPrice()
++ void setDishPrice(double)
++ Long getId()
++ void setId(Long)
++ String getDishName()
++ void setDishName(String)
++ Long getOrderId()
++ void setOrderId(Long)
++ int getQuantity()
++ void setQuantity(int)
++ String getNotes()
++ void setNotes(String)
+}
+
+
+class com.system.rest.services.DishCompositionService {
+- DishCompositionRepository dishCompositionRepository
++ DishComposition createDishComposition(DishComposition)
++ void delete(DishComposition)
++ DishComposition updateComposition(DishComposition)
+}
+
+
+class com.system.rest.entities.dto.OrderItem {
+- Long id
+- Long dishId
+- Long orderId
+- int quantity
+- String notes
+- Dish dish
++ Dish getDish()
++ void setDish(Dish)
++ Long getId()
++ void setId(Long)
++ Long getDishId()
++ void setDishId(Long)
++ Long getOrderId()
++ void setOrderId(Long)
++ int getQuantity()
++ void setQuantity(int)
++ String getNotes()
++ void setNotes(String)
+}
+
+
+class com.system.rest.controllers.CategoryController {
+- CategoryService categoryService
++ ResponseEntity create(Category)
++ ResponseEntity all()
+}
+
+
+class com.system.rest.services.DishService {
+- DishCompositionRepository compositionRepository
+- DishRepository dishRepository
+- DishMapper dishMapper
++ List<DishDto> getAllDishesWithCompositions()
++ DishDto getDishWithCompositions(Long)
++ List<DishDto> getDishesByCategory(Long)
++ Dish create(Dish)
++ Dish update(Dish)
++ void delete(Long)
+}
+
+
+class com.system.rest.controllers.PagesController {
++ String ingredients()
++ String dishes()
++ String order()
++ String orders()
++ String screen()
++ String navigation()
++ String login()
++ String profile()
++ String users()
+}
+
+class com.system.rest.services.OrderService {
+- OrderRepository orderRepository
+- OrderItemRepository orderItemRepository
++ List<OrderDto> getAllOrders()
++ OrderDto getOrderById(Long)
+- OrderDto convertToDto(Order)
++ void delete(Order)
++ Order create(Order)
++ Order update(Order)
+}
+
+
+class com.system.rest.controllers.UserController {
+- UserService userService
++ String addUser(User)
++ ResponseEntity getAllUsers()
++ ResponseEntity getUsersForManager(Long)
++ void deleteUser(User)
++ ResponseEntity updateUser(User)
++ ResponseEntity<User> getCurrentUser(MyUserDetails)
++ ResponseEntity<User> getCurrentUser()
+}
+
+
+class com.system.rest.controllers.OrderController {
+- OrderService orderService
++ ResponseEntity getAllOrdersWithDetails()
++ ResponseEntity getOrder(Long)
++ void delete(Order)
++ Order create(Order)
++ ResponseEntity update(Order)
+}
+
+
+class com.system.rest.entities.dto.OrderDto {
+- Long id
+- String status
+- double totalAmount
+- Integer tableNumber
+- String specialRequests
+- LocalDateTime createdAt
+- String userName
+- String userRole
+- String restaurantName
+- Long restarauntId
++ void setRestarauntId(Long)
++ Long getRestarauntId()
++ Long getId()
++ void setId(Long)
++ String getStatus()
++ void setStatus(String)
++ double getTotalAmount()
++ void setTotalAmount(double)
++ Integer getTableNumber()
++ void setTableNumber(Integer)
++ String getSpecialRequests()
++ void setSpecialRequests(String)
++ LocalDateTime getCreatedAt()
++ void setCreatedAt(LocalDateTime)
++ String getUserName()
++ void setUserName(String)
++ String getUserRole()
++ void setUserRole(String)
++ String getRestaurantName()
++ void setRestaurantName(String)
+}
+
+
+class com.system.rest.entities.User {
+- Long id
+- String password
+- String username
+- String userName
+- String role
+- boolean isActive
+- Date createdAt
+- Long restId
++ Long getRestId()
++ void setRestId(Long)
++ Long getId()
++ void setUsername(String)
++ void setUserName(String)
++ String getUsername()
++ String getUserName()
++ void setId(Long)
++ String getPassword()
++ void setPassword(String)
++ String getRole()
++ void setRole(String)
++ boolean isActive()
++ void setActive(boolean)
++ Date getCreatedAt()
++ void setCreatedAt(Date)
+}
+
+
+class com.system.rest.services.UserService {
+- UserRepository userRepository
+- PasswordEncoder encoder
++ void addUser(User)
++ Optional<User> getUserByUsername(String)
++ List<User> getAll()
++ List<User> getByRestid(Long)
++ void deleteUser(User)
++ User findByUserName(String)
++ User updateUser(User)
+}
+
+
+class com.system.rest.entities.dto.DishMapper {
++ DishDto toDto(Dish)
++ List<DishDto> toDtoList(List<Dish>)
+- List<DishCompositionDto> mapCompositions(List<DishComposition>)
+- DishCompositionDto mapComposition(DishComposition)
+}
+
+class com.system.rest.entities.Order {
+- Long id
+- Long userId
+- Long restarauntId
+- String status
+- String orderSource
+- double totalAmount
+- LocalDateTime createdAt
+- Date updatedAt
+- int tableNumber
+- String requests
+- User user
+- Restaurant restaraunt
++ User getUser()
++ void setUser(User)
++ Restaurant getRestaraunt()
++ void setRestaraunt(Restaurant)
++ Long getId()
+# void onCreate()
++ void setId(Long)
++ Long getUserId()
++ void setUserId(Long)
++ Long getRestarauntId()
++ void setRestarauntId(Long)
++ String getStatus()
++ void setStatus(String)
++ String getOrderSource()
++ void setOrderSource(String)
++ double getTotalAmount()
++ void setTotalAmount(double)
++ LocalDateTime getCreatedAt()
++ void setCreatedAt(LocalDateTime)
++ Date getUpdatedAt()
++ void setUpdatedAt(Date)
++ int getTableNumber()
++ void setTableNumber(int)
++ String getRequests()
++ void setRequests(String)
+}
+
+
+class com.system.rest.config.SecurityConfig {
++ UserDetailsService userDetailsService()
++ PasswordEncoder passwordEncoder()
++ AccessDeniedHandler accessDeniedHandler()
++ SecurityFilterChain securityFilterChain(HttpSecurity)
+}
+
+class com.system.rest.services.MyUserDetailService {
+- UserRepository userRepository
++ UserDetails loadUserByUsername(String)
+}
+
+
+interface com.system.rest.repositories.OrderItemRepository {
+~ List<OrderItem> findByOrderId(Long)
+}
+
+class com.system.rest.controllers.OrderItemController {
+- OrderItemService orderItemService
++ ResponseEntity getAllForOrder(Long)
++ void deleteAllForOrder(Long)
++ void delete(OrderItem)
++ OrderItemDto update(OrderItem)
++ ResponseEntity create(OrderItem)
+}
+
+
+class com.system.rest.dto.DishCompositionDto {
+- Long id
+- Long ingredientId
+- String ingredientName
+- double quantity
+- String unit
+- double unitPrice
+- double totalPrice
++ Long getId()
++ void setId(Long)
++ Long getIngredientId()
++ void setIngredientId(Long)
++ String getIngredientName()
++ void setIngredientName(String)
++ double getQuantity()
++ void setQuantity(double)
++ String getUnit()
++ void setUnit(String)
++ double getUnitPrice()
++ void setUnitPrice(double)
++ double getTotalPrice()
++ void setTotalPrice(double)
+}
+
+
+interface com.system.rest.repositories.DishCompositionRepository {
++ List<DishComposition> findByDishIdIn(List<Long>)
++ List<DishComposition> findByDishId(Long)
+}
+
+interface com.system.rest.repositories.UserRepository {
++ User save(User)
++ void delete(User)
++ Optional<User> findByUsername(String)
++ User findByUserName(String)
++ List<User> findByRestId(Long)
++ boolean existsByUsername(String)
+}
+
+class com.system.rest.entities.Ingredient {
+~ Long id
+~ String description
+~ double unitPrice
+~ String unit
++ Long getId()
++ void setId(Long)
++ String getDescription()
++ void setDescription(String)
++ double getUnitPrice()
++ void setUnitPrice(double)
++ String getUnit()
++ void setUnit(String)
+}
+
+
+interface com.system.rest.repositories.DishRepository {
++ List<Dish> findByCategoryId(Long)
+~ void deleteById(Long)
+}
+
+class com.system.rest.controllers.RestarauntController {
+- RestarauntService restarauntService
++ ResponseEntity all()
+}
+
+
+class com.system.rest.services.CategoryService {
+- CategoryRepository categoryRepository
++ Category create(Category)
++ List<Category> getAll()
+}
+
+
+class com.system.rest.controllers.DishController {
+- DishService dishService
++ ResponseEntity getAllDishes()
++ ResponseEntity getDish(Long)
++ ResponseEntity getDishesByCategory(Long)
++ ResponseEntity create(Dish)
++ ResponseEntity update(Dish)
++ void delete(Long)
+}
+
+
+interface com.system.rest.repositories.RestaurantRepository {
++ List<Restaurant> findAll()
++ Optional<Restaurant> findById(Long)
+}
+
+interface com.system.rest.repositories.CategoryRepository {
+}
+class com.system.rest.controllers.DishCompositionController {
+- DishCompositionService dishCompositionService
++ ResponseEntity create(DishComposition)
++ void delete(DishComposition)
++ ResponseEntity update(DishComposition)
+}
+
+
+
+
+org.springframework.security.core.userdetails.UserDetails <|.. com.system.rest.entities.MyUserDetails
+org.springframework.data.jpa.repository.JpaRepository <|-- com.system.rest.repositories.OrderRepository
+org.springframework.data.jpa.repository.JpaRepository <|-- com.system.rest.repositories.IngredientRepository
+org.springframework.security.core.userdetails.UserDetailsService <|.. com.system.rest.services.MyUserDetailService
+org.springframework.data.jpa.repository.JpaRepository <|-- com.system.rest.repositories.OrderItemRepository
+org.springframework.data.jpa.repository.JpaRepository <|-- com.system.rest.repositories.DishCompositionRepository
+org.springframework.data.jpa.repository.JpaRepository <|-- com.system.rest.repositories.UserRepository
+org.springframework.data.jpa.repository.JpaRepository <|-- com.system.rest.repositories.DishRepository
+org.springframework.data.jpa.repository.JpaRepository <|-- com.system.rest.repositories.RestaurantRepository
+org.springframework.data.jpa.repository.JpaRepository <|-- com.system.rest.repositories.CategoryRepository
+@enduml

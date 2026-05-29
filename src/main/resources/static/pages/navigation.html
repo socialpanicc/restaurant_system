@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRM Ресторана | Навигация</title>
+  <style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Inter', -apple-system, sans-serif;
+    }
+
+    :root {
+        --primary: #2E6B40;
+        --primary-dark: #1A4B2E;
+        --primary-light: #4A8B5C;
+        --accent-orange: #F97316;
+        --accent-red: #DC2626;
+        --accent-blue: #3B82F6;
+        --accent-green: #10B981;
+        --accent-yellow: #EAB308;
+        --gray-50: #F9FAFB;
+        --gray-100: #F3F4F6;
+        --gray-200: #E5E7EB;
+        --gray-300: #D1D5DB;
+        --gray-400: #9CA3AF;
+        --gray-500: #6B7280;
+        --gray-600: #4B5563;
+        --gray-700: #374151;
+        --gray-800: #1F2937;
+        --gray-900: #111827;
+    }
+
+    body {
+        background: var(--gray-100);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .nav-container {
+        max-width: 1200px;
+        width: 100%;
+    }
+
+    /* Шапка */
+    .header {
+        background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+        color: white;
+        padding: 32px 24px;
+        border-radius: 32px;
+        margin-bottom: 24px;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    .header h1 {
+        font-size: 2rem;
+        font-weight: 600;
+        margin-bottom: 8px;
+        letter-spacing: -0.02em;
+    }
+
+    .header p {
+        font-size: 1rem;
+        opacity: 0.9;
+        color: rgba(255, 255, 255, 0.9);
+    }
+
+    /* Сетка карточек */
+    .nav-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 20px;
+    }
+
+    /* Карточка раздела */
+    .nav-card {
+        background: white;
+        border-radius: 24px;
+        padding: 24px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        transition: all 0.2s ease;
+        border: 1px solid var(--gray-200);
+        text-decoration: none;
+        color: inherit;
+        display: flex;
+        flex-direction: column;
+        cursor: pointer;
+    }
+
+    .nav-card:hover:not(.disabled) {
+        transform: translateY(-4px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        border-color: var(--primary-light);
+    }
+
+    .nav-card.disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        background: var(--gray-100);
+    }
+
+    .card-header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 16px;
+    }
+
+    .card-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 20px;
+        background: var(--gray-100);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        transition: all 0.2s;
+    }
+
+    .nav-card:hover:not(.disabled) .card-icon {
+        background: var(--primary);
+        color: white;
+    }
+
+    .card-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--gray-800);
+        flex: 1;
+    }
+
+    .card-description {
+        color: var(--gray-600);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        margin-bottom: 20px;
+        flex: 1;
+    }
+
+    .card-badge {
+        background: var(--gray-100);
+        color: var(--gray-600);
+        padding: 6px 12px;
+        border-radius: 30px;
+        font-size: 0.8rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        align-self: flex-start;
+    }
+
+    .nav-card:hover:not(.disabled) .card-badge {
+        background: var(--primary);
+        color: white;
+    }
+
+    /* Специальные цвета для иконок */
+    .card-dishes .card-icon { background: #E3F2FD; color: #1565C0; }
+    .card-ingredients .card-icon { background: #E8F5E8; color: #2E7D32; }
+    .card-orders .card-icon { background: #FFF3E0; color: #EF6C00; }
+    .card-kitchen .card-icon { background: #FCE4EC; color: #880E4F; }
+    .card-cashier .card-icon { background: #E0F2F1; color: #00695C; }
+    .card-profile .card-icon { background: #F3E5F5; color: #6A1B9A; }
+    .card-users .card-icon { background: #FEE2E2; color: #B91C1C; }
+
+    /* Информация о пользователе */
+    .user-info {
+        background: white;
+        border-radius: 24px;
+        padding: 20px;
+        margin-top: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border: 1px solid var(--gray-200);
+    }
+
+    .user-details {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        cursor: pointer;
+    }
+
+    .user-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: var(--primary);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        font-weight: 600;
+    }
+
+    .user-text {
+        color: var(--gray-700);
+    }
+
+    .user-name {
+        font-weight: 600;
+        font-size: 1.1rem;
+        color: var(--gray-800);
+    }
+
+    .user-role {
+        font-size: 0.9rem;
+        color: var(--gray-500);
+    }
+
+    .logout-btn {
+        background: var(--gray-200);
+        border: none;
+        padding: 10px 20px;
+        border-radius: 30px;
+        color: var(--gray-700);
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.15s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .logout-btn:hover {
+        background: var(--gray-300);
+    }
+
+    /* Адаптивность */
+    @media (max-width: 768px) {
+        .nav-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+        }
+
+        .user-info {
+            flex-direction: column;
+            gap: 16px;
+            text-align: center;
+        }
+
+        .user-details {
+            flex-direction: column;
+        }
+    }
+  </style>
+</head>
+<body>
+<div class="nav-container">
+  <!-- Шапка -->
+  <div class="header">
+    <h1>🍽️ CRM Управление рестораном</h1>
+    <p>Централизованная система управления сетью ресторанов</p>
+  </div>
+
+  <!-- Сетка навигации -->
+  <div class="nav-grid" id="navGrid">
+    <!-- Загружается динамически -->
+  </div>
+
+  <!-- Информация о пользователе -->
+  <div class="user-info">
+    <div class="user-details" onclick="goToProfile()">
+      <div class="user-avatar" id="userAvatar">👤</div>
+      <div class="user-text">
+        <div class="user-name" id="userName">Загрузка...</div>
+        <div class="user-role" id="userRole">—</div>
+      </div>
+    </div>
+    <button class="logout-btn" onclick="logout()">
+      <span>🚪</span> Выйти
+    </button>
+  </div>
+</div>
+
+<script>
+  // Конфигурация API
+  const API_BASE_URL = '/api';
+  const USER_API = `${API_BASE_URL}/users`;
+
+  // Состояние
+  let currentUser = null;
+  let currentRole = null;
+
+  // Загрузка данных пользователя
+  async function loadUserInfo() {
+      try {
+          const response = await fetch(`${USER_API}/current`);
+          if (response.ok) {
+              currentUser = await response.json();
+              currentRole = currentUser.role;
+
+              document.getElementById('userName').textContent = currentUser.userName || currentUser.username || 'Пользователь';
+              document.getElementById('userRole').textContent = getRoleName(currentUser.role);
+
+              const initials = (currentUser.userName || currentUser.username || 'Пользователь')
+                  .split(' ')
+                  .map(n => n[0])
+                  .join('')
+                  .toUpperCase();
+              document.getElementById('userAvatar').textContent = initials || '👤';
+
+              renderNavCards();
+          }
+      } catch (error) {
+          console.error('Ошибка загрузки пользователя:', error);
+      }
+  }
+
+  function getRoleName(role) {
+      const roles = {
+          'ADMIN': 'Администратор',
+          'MANAGER': 'Менеджер',
+          'SENIOR_STOREKEEPER': 'Старший кладовщик',
+          'STOREKEEPER': 'Кладовщик',
+          'COOK': 'Повар',
+          'WAITRESS': 'Официант'
+      };
+      return roles[role] || role || 'Пользователь';
+  }
+
+  // Проверка доступа к разделу
+  function hasAccess(section) {
+      if (!currentUser) return false;
+
+      const accessRules = {
+          // Блюда - теперь доступны для просмотра всем (повар и официант тоже)
+          'dishes': ['ADMIN', 'MANAGER', 'COOK', 'WAITRESS'],
+          // Ингредиенты - только склад и выше
+          'ingredients': ['ADMIN', 'MANAGER', 'SENIOR_STOREKEEPER', 'STOREKEEPER'],
+          // Заказы - всем кроме кладовщиков
+          'orders': ['ADMIN', 'MANAGER', 'COOK', 'WAITRESS'],
+          // Кухня - поварам и выше
+          'kitchen': ['ADMIN', 'MANAGER', 'COOK'],
+          // Касса - официантам и выше
+          'cashier': ['ADMIN', 'MANAGER', 'WAITRESS'],
+          // Профиль - всем
+          'profile': ['ADMIN', 'MANAGER', 'SENIOR_STOREKEEPER', 'STOREKEEPER', 'COOK', 'WAITRESS'],
+          // Пользователи - только админ и менеджер
+          'users': ['ADMIN', 'MANAGER']
+      };
+
+      return accessRules[section]?.includes(currentUser.role) || false;
+  }
+
+  // Рендер карточек навигации
+  function renderNavCards() {
+      const sections = [
+          { id: 'dishes', icon: '🍲', title: 'Блюда', desc: 'Просмотр меню: состав блюд, цены, доступность', url: '/dishes' },
+          { id: 'ingredients', icon: '🥕', title: 'Ингредиенты', desc: 'Справочник продуктов: наименования, единицы измерения, цены', url: '/ingredients' },
+          { id: 'orders', icon: '📝', title: 'Заказы', desc: 'Просмотр и управление заказами, изменение статусов', url: '/orders' },
+          { id: 'kitchen', icon: '👨‍🍳', title: 'Кухня', desc: 'Просмотр активных заказов, управление готовностью', url: '/kitchenScreen' },
+          { id: 'cashier', icon: '💰', title: 'Касса', desc: 'Оформление заказов, отправка на кухню', url: '/order' },
+          { id: 'profile', icon: '👤', title: 'Профиль', desc: 'Личная информация, настройки', url: '/profile' },
+          { id: 'users', icon: '👥', title: 'Пользователи', desc: 'Управление учетными записями сотрудников', url: '/users' }
+      ];
+
+      const grid = document.getElementById('navGrid');
+      grid.innerHTML = sections.map(section => {
+          const hasAccessToSection = hasAccess(section.id);
+          const disabledClass = !hasAccessToSection ? 'disabled' : '';
+          const onClickAttr = hasAccessToSection ? `onclick="location.href='${section.url}'"` : '';
+
+          return `
+              <div class="nav-card card-${section.id} ${disabledClass}" ${onClickAttr}>
+                  <div class="card-header">
+                      <div class="card-icon">${section.icon}</div>
+                      <h3 class="card-title">${section.title}</h3>
+                  </div>
+                  <p class="card-description">${section.desc}</p>
+                  <span class="card-badge">
+                      <span>${hasAccessToSection ? '🔓' : '🔒'}</span>
+                      ${hasAccessToSection ? 'Доступно' : 'Нет доступа'}
+                  </span>
+              </div>
+          `;
+      }).join('');
+  }
+
+  function goToProfile() {
+      window.location.href = '/profile';
+  }
+
+  function logout() {
+      window.location.href = '/logout';
+  }
+
+  // Инициализация
+  document.addEventListener('DOMContentLoaded', loadUserInfo);
+</script>
+</body>
+</html>

@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM | Управление блюдами</title>
+    <style>
+        /* ===== ОБЩИЕ СТИЛИ ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, sans-serif;
+        }
+
+        :root {
+            --primary: #2E6B40;
+            --primary-dark: #1A4B2E;
+            --primary-light: #4A8B5C;
+            --accent-orange: #F97316;
+            --accent-red: #DC2626;
+            --accent-blue: #3B82F6;
+            --accent-green: #10B981;
+            --accent-yellow: #EAB308;
+            --gray-50: #F9FAFB;
+            --gray-100: #F3F4F6;
+            --gray-200: #E5E7EB;
+            --gray-300: #D1D5DB;
+            --gray-400: #9CA3AF;
+            --gray-500: #6B7280;
+            --gray-600: #4B5563;
+            --gray-700: #374151;
+            --gray-800: #1F2937;
+            --gray-900: #111827;
+        }
+
+        body {
+            background: var(--gray-100);
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        /* ===== КНОПКА ОТКРЫТИЯ САЙДБАРА ===== */
+        .sidebar-toggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            transition: all 0.2s;
+        }
+
+        .sidebar-toggle:hover {
+            background: var(--primary-dark);
+            transform: scale(1.05);
+        }
+
+        .sidebar-toggle svg {
+            width: 24px;
+            height: 24px;
+            stroke: currentColor;
+            stroke-width: 2;
+        }
+
+        /* ===== САЙДБАР ===== */
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: none;
+        }
+
+        .sidebar-overlay.show {
+            display: block;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -320px;
+            width: 320px;
+            height: 100vh;
+            background: white;
+            z-index: 1001;
+            transition: left 0.3s ease;
+            box-shadow: 2px 0 20px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar.open {
+            left: 0;
+        }
+
+        .sidebar-header {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+            color: white;
+            padding: 24px;
+            position: relative;
+        }
+
+        .sidebar-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .sidebar-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .sidebar-user {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-top: 8px;
+        }
+
+        .sidebar-user-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .sidebar-user-info {
+            flex: 1;
+        }
+
+        .sidebar-user-name {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+
+        .sidebar-user-role {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .sidebar-menu {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: var(--gray-700);
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.15s;
+            margin-bottom: 4px;
+        }
+
+        .sidebar-item:hover:not(.disabled) {
+            background: var(--gray-100);
+            color: var(--primary);
+            cursor: pointer;
+        }
+
+        .sidebar-item.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: var(--gray-50);
+        }
+
+        .sidebar-icon {
+            font-size: 1.2rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .sidebar-text {
+            font-size: 0.95rem;
+            font-weight: 500;
+            flex: 1;
+        }
+
+        .sidebar-badge {
+            font-size: 0.7rem;
+            color: var(--gray-400);
+        }
+
+        .sidebar-divider {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            color: var(--gray-400);
+            padding: 16px 16px 8px;
+            letter-spacing: 0.05em;
+        }
+
+        .sidebar-footer {
+            padding: 16px;
+            border-top: 1px solid var(--gray-200);
+        }
+
+        .sidebar-logout {
+            width: 100%;
+            padding: 12px;
+            background: none;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            color: var(--accent-red);
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.15s;
+        }
+
+        .sidebar-logout:hover {
+            background: #FEE2E2;
+            border-color: var(--accent-red);
+        }
+
+        /* ===== ШАПКА СТРАНИЦЫ ===== */
+        .header {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+            color: white;
+            padding: 24px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-link {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.15s;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* ===== ПАНЕЛЬ ДЕЙСТВИЙ ===== */
+        .actions-bar {
+            padding: 20px 24px;
+            background: var(--gray-50);
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            max-width: 400px;
+        }
+
+        .search-box svg {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            color: var(--gray-400);
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 12px 12px 48px;
+            border: 1px solid var(--gray-200);
+            border-radius: 30px;
+            font-size: 0.95rem;
+            transition: all 0.15s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(46, 107, 64, 0.1);
+        }
+
+        .filter-select {
+            padding: 10px 16px;
+            border: 1px solid var(--gray-200);
+            border-radius: 30px;
+            font-size: 0.95rem;
+            background: white;
+            min-width: 160px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.15s;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: var(--gray-200);
+            color: var(--gray-700);
+            padding: 12px 24px;
+            border: none;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.15s;
+        }
+
+        .btn-secondary:hover {
+            background: var(--gray-300);
+        }
+
+        .btn-icon {
+            background: var(--gray-100);
+            border: 1px solid var(--gray-200);
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+            color: var(--gray-600);
+        }
+
+        .btn-icon:hover {
+            background: var(--gray-200);
+            color: var(--primary);
+        }
+
+        .btn-icon.delete:hover {
+            color: var(--accent-red);
+            background: #FEE2E2;
+        }
+
+        /* ===== ТАБЛИЦА ===== */
+        .table-wrapper {
+            padding: 24px;
+            overflow-x: auto;
+        }
+
+        .dishes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .dish-card {
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: 16px;
+            padding: 16px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .dish-card:hover:not(.disabled) {
+            transform: translateY(-2px);
+            border-color: var(--primary-light);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .dish-card.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: var(--gray-100);
+        }
+
+        .dish-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .dish-name {
+            font-weight: 600;
+            font-size: 1.2rem;
+            color: var(--gray-800);
+        }
+
+        .dish-category {
+            background: var(--gray-100);
+            padding: 4px 10px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            color: var(--gray-600);
+        }
+
+        .dish-info {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+            color: var(--gray-600);
+        }
+
+        .dish-info-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .dish-info-item svg {
+            width: 16px;
+            height: 16px;
+            color: var(--primary);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .badge.available {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--accent-green);
+        }
+
+        .badge.unavailable {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--accent-red);
+        }
+
+        .ingredients-preview {
+            margin: 12px 0;
+        }
+
+        .ingredient-chip {
+            display: inline-block;
+            background: var(--gray-100);
+            padding: 4px 10px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            margin-right: 6px;
+            margin-bottom: 4px;
+            color: var(--gray-700);
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-edit {
+            background: var(--gray-200);
+            color: white;
+        }
+
+        .btn-edit:hover:not(:disabled) {
+            background: #2563EB;
+        }
+
+        .btn-delete {
+            background: white;
+            color: var(--accent-red);
+            border: 1px solid var(--gray-200);
+        }
+
+        .btn-delete:hover:not(:disabled) {
+            background: #FEE2E2;
+            border-color: var(--accent-red);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Модальное окно */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .modal {
+            background: white;
+            border-radius: var(--radius-xl);
+            width: 90%;
+            max-width: 900px;
+            max-height: 90vh;
+            overflow: hidden;
+            box-shadow: var(--shadow-xl);
+            animation: slideUp 0.3s ease;
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--neutral-200);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+            color: white;
+        }
+
+        .modal-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 9999px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 24px;
+            max-height: calc(90vh - 140px);
+            overflow-y: auto;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--gray-700);
+            margin-bottom: 6px;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            font-size: 0.95rem;
+            transition: all 0.15s;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(46, 107, 64, 0.1);
+        }
+
+        .form-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .form-checkbox input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .btn-success {
+    background: var(--accent-green);
+    color: white;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 30px;  /* ← ОВАЛЬНАЯ */
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.btn-success:hover {
+    background: #059669;
+}
+
+        /* ===== УВЕДОМЛЕНИЯ ===== */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 14px 24px;
+            border-radius: 16px;
+            color: white;
+            z-index: 3000;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .notification.success {
+            background: var(--accent-green);
+        }
+
+        .notification.error {
+            background: var(--accent-red);
+        }
+
+        .notification.info {
+            background: var(--accent-blue);
+        }
+
+        /* ===== ЗАГРУЗКА ===== */
+        .loading-state {
+            text-align: center;
+            padding: 60px;
+            color: var(--gray-500);
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 30px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 30px;
+            font-weight: 600;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: var(--gray-200);
+            color: var(--gray-700);
+            padding: 12px 24px;
+            border: none;
+            border-radius: 30px;
+            font-weight: 600;
+        }
+
+        .btn-secondary:hover {
+            background: var(--gray-300);
+        }
+
+        .btn-success {
+            background: var(--accent-green);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 30px;
+            font-weight: 600;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-icon {
+            background: var(--gray-100);
+            border: 1px solid var(--gray-200);
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+            color: var(--gray-600);
+        }
+
+        .btn-icon:hover {
+            background: var(--gray-200);
+            color: var(--primary);
+        }
+
+        .btn-icon.delete:hover {
+            color: var(--accent-red);
+            background: #FEE2E2;
+        }
+
+        .btn-edit {
+            background: var(--accent-blue);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .btn-edit:hover:not(:disabled) {
+            background: #2563EB;
+            transform: translateY(-2px);
+        }
+
+        .btn-delete {
+            background: white;
+            color: var(--accent-red);
+            border: 1px solid var(--gray-200);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .btn-delete:hover:not(:disabled) {
+            background: #FEE2E2;
+            border-color: var(--accent-red);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+
+        .loading-spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--gray-200);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            color: var(--gray-500);
+        }
+    </style>
+</head>
+<body>
+<!-- Кнопка открытия сайдбара -->
+<button class="sidebar-toggle" onclick="toggleSidebar()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path d="M3 12h18M3 6h18M3 18h18"/>
+    </svg>
+</button>
+
+<!-- Оверлей сайдбара -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- Сайдбар -->
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-close" onclick="toggleSidebar()">✕</div>
+        <div class="sidebar-user">
+            <div class="sidebar-user-avatar" id="sidebarUserAvatar">👤</div>
+            <div class="sidebar-user-info">
+                <div class="sidebar-user-name" id="sidebarUserName">Загрузка...</div>
+                <div class="sidebar-user-role" id="sidebarUserRole">—</div>
+            </div>
+        </div>
+    </div>
+    <div class="sidebar-menu" id="sidebarMenu">
+        <!-- Загружается динамически -->
+    </div>
+    <div class="sidebar-footer">
+        <button class="sidebar-logout" onclick="logout()">
+            <span class="sidebar-icon">🚪</span>
+            <span class="sidebar-text">Выйти</span>
+        </button>
+    </div>
+</div>
+
+<!-- Основной контейнер -->
+<div class="container">
+    <!-- Шапка -->
+    <div class="header">
+        <h1>
+            <span>🍲</span>
+            Управление блюдами
+        </h1>
+        <a href="/navigation" class="nav-link">
+            <span>🏠</span>
+            На главную
+        </a>
+    </div>
+
+    <!-- Панель действий -->
+    <div class="actions-bar">
+        <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/>
+                <path d="M21 21l-4.3-4.3"/>
+            </svg>
+            <input type="text" id="searchInput" placeholder="Поиск по названию...">
+        </div>
+
+        <select id="categoryFilter" class="filter-select">
+            <option value="all">Все категории</option>
+        </select>
+
+        <button class="btn-primary" onclick="openCreateModal()" id="createBtn">
+            <span>+</span>
+            Создать блюдо
+        </button>
+    </div>
+
+    <!-- Сетка блюд -->
+    <div class="table-wrapper">
+        <div id="dishesGrid" class="dishes-grid">
+            <div class="loading-state">
+                <div class="loading-spinner"></div>
+                <div>Загрузка блюд...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно создания/редактирования блюда -->
+<div class="modal-overlay" id="dishModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2 id="modalTitle">Создание блюда</h2>
+            <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="dishId">
+
+            <div class="form-group">
+                <label class="form-label">Название блюда</label>
+                <input type="text" id="dishName" class="form-input" placeholder="Например: Цезарь с курицей">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Категория</label>
+                <div style="display: flex; gap: 8px;">
+                    <select id="dishCategory" class="form-select" style="flex: 1;">
+                        <option value="">Выберите категорию</option>
+                    </select>
+                    <button class="btn-icon" onclick="openAddCategoryModal()" title="Добавить категорию">+</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Время приготовления (мин)</label>
+                <input type="number" id="dishCookingTime" class="form-input" value="15" min="1">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Цена (₽)</label>
+                <input type="number" id="dishPrice" class="form-input" value="0" step="0.01" min="0">
+            </div>
+
+            <div class="form-group form-checkbox">
+                <input type="checkbox" id="dishAvailable" checked>
+                <label for="dishAvailable">Доступно к заказу</label>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Состав блюда</label>
+                <div id="compositionsContainer" style="margin-bottom: 12px;"></div>
+                <button class="btn-secondary" onclick="addCompositionRow()" style="width: 100%;">
+                    + Добавить ингредиент
+                </button>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeModal()">Отмена</button>
+                <button class="btn-success" onclick="saveDish()" id="saveBtn">Сохранить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Мини-модальное окно для категории -->
+<div class="modal-overlay" id="categoryModal">
+    <div class="modal" style="max-width: 400px;">
+        <div class="modal-header">
+            <h2>Новая категория</h2>
+            <button class="modal-close" onclick="closeCategoryModal()">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label class="form-label">Название категории</label>
+                <input type="text" id="categoryName" class="form-input" placeholder="Например: Супы">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeCategoryModal()">Отмена</button>
+                <button class="btn-success" onclick="createCategory()">Создать</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Конфигурация API
+    const API_BASE_URL = '/api';
+    const DISH_API = `${API_BASE_URL}/dishes`;
+    const CATEGORY_API = `${API_BASE_URL}/categories`;
+    const INGREDIENT_API = `${API_BASE_URL}/ingredients`;
+    const COMPOSITION_API = `${API_BASE_URL}/dishComposition`;
+    const USER_API = `${API_BASE_URL}/users`;
+
+    // Состояние
+    let currentUser = null;
+    let currentRole = null;
+    let allDishes = [];
+    let allCategories = [];
+    let allIngredients = [];
+    let editingId = null;
+    let hasAccessToCreate = false;
+    let hasAccessToEdit = false;
+    let hasAccessToDelete = false;
+
+    // Загрузка текущего пользователя
+    async function loadCurrentUser() {
+        try {
+            const response = await fetch(`${USER_API}/current`);
+            if (response.ok) {
+                currentUser = await response.json();
+                currentRole = currentUser.role;
+
+                // Определяем права доступа
+                hasAccessToCreate = ['ADMIN', 'MANAGER'].includes(currentRole);
+                hasAccessToEdit = ['ADMIN', 'MANAGER'].includes(currentRole);
+                hasAccessToDelete = ['ADMIN'].includes(currentRole);
+
+                document.getElementById('sidebarUserName').textContent = currentUser.userName || currentUser.username || 'Пользователь';
+                document.getElementById('sidebarUserRole').textContent = getRoleName(currentRole);
+
+                const initials = (currentUser.userName || currentUser.username || 'Пользователь')
+                    .split(' ')
+                    .map(n => n[0])
+                    .join('')
+                    .toUpperCase();
+                document.getElementById('sidebarUserAvatar').textContent = initials || '👤';
+
+                renderSidebarMenu();
+                initPage();
+            }
+        } catch (error) {
+            console.error('Ошибка загрузки пользователя:', error);
+        }
+    }
+
+    function getRoleName(role) {
+        const roles = {
+            'ADMIN': 'Администратор',
+            'MANAGER': 'Менеджер',
+            'SENIOR_STOREKEEPER': 'Старший кладовщик',
+            'STOREKEEPER': 'Кладовщик',
+            'COOK': 'Повар',
+            'WAITRESS': 'Официант'
+        };
+        return roles[role] || role || 'Пользователь';
+    }
+
+    // Проверка доступа к разделу
+    function hasAccess(section) {
+        if (!currentUser) return false;
+
+        const accessRules = {
+            'dishes': ['ADMIN', 'MANAGER'],
+            'ingredients': ['ADMIN', 'MANAGER', 'SENIOR_STOREKEEPER', 'STOREKEEPER'],
+            'orders': ['ADMIN', 'MANAGER', 'COOK', 'WAITRESS'],
+            'kitchen': ['ADMIN', 'MANAGER', 'COOK'],
+            'cashier': ['ADMIN', 'MANAGER', 'WAITRESS'],
+            'profile': ['ADMIN', 'MANAGER', 'SENIOR_STOREKEEPER', 'STOREKEEPER', 'COOK', 'WAITRESS'],
+            'users': ['ADMIN', 'MANAGER']
+        };
+
+        return accessRules[section]?.includes(currentUser.role) || false;
+    }
+
+    // Рендер меню сайдбара
+    function renderSidebarMenu() {
+        const sections = [
+            { id: 'dishes', icon: '🍲', name: 'Блюда', url: '/dishes' },
+            { id: 'ingredients', icon: '🥕', name: 'Ингредиенты', url: '/ingredients' },
+            { id: 'orders', icon: '📝', name: 'Заказы', url: '/orders' },
+            { id: 'kitchen', icon: '👨‍🍳', name: 'Кухня', url: '/kitchenScreen' },
+            { id: 'cashier', icon: '💰', name: 'Касса', url: '/order' },
+            { id: 'profile', icon: '👤', name: 'Профиль', url: '/profile' },
+            { id: 'users', icon: '👥', name: 'Пользователи', url: '/users' }
+        ];
+
+        const menu = document.getElementById('sidebarMenu');
+        menu.innerHTML = `
+            <div class="sidebar-divider">Навигация</div>
+            ${sections.map(s => {
+                const hasAccessToSection = hasAccess(s.id);
+                const disabledClass = !hasAccessToSection ? 'disabled' : '';
+                const onClick = hasAccessToSection ? `onclick="location.href='${s.url}'"` : '';
+                return `
+                    <div class="sidebar-item ${disabledClass}" ${onClick}>
+                        <span class="sidebar-icon">${s.icon}</span>
+                        <span class="sidebar-text">${s.name}</span>
+                        <span class="sidebar-badge">${hasAccessToSection ? '' : '🔒'}</span>
+                    </div>
+                `;
+            }).join('')}
+            <div class="sidebar-divider">Основное</div>
+        `;
+    }
+
+    // Функции сайдбара
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('sidebarOverlay').classList.toggle('show');
+    }
+
+    function logout() {
+        window.location.href = '/logout';
+    }
+
+    // Закрытие по Escape
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebarOverlay').classList.remove('show');
+            closeModal();
+            closeCategoryModal();
+        }
+    });
+
+    // Инициализация страницы
+    async function initPage() {
+        await loadCategories();
+        await loadIngredients();
+        await loadDishes();
+
+        const createBtn = document.getElementById('createBtn');
+        if (!hasAccessToCreate) {
+            createBtn.disabled = true;
+            createBtn.title = 'Недостаточно прав';
+        }
+    }
+
+    // Загрузка категорий
+    async function loadCategories() {
+        try {
+            const response = await fetch(`${CATEGORY_API}/all`);
+            if (response.ok) {
+                allCategories = await response.json();
+
+                const filterSelect = document.getElementById('categoryFilter');
+                filterSelect.innerHTML = '<option value="all">Все категории</option>' +
+                    allCategories.map(c => `<option value="${c.id}">${c.description}</option>`).join('');
+
+                const dishCategorySelect = document.getElementById('dishCategory');
+                dishCategorySelect.innerHTML = '<option value="">Выберите категорию</option>' +
+                    allCategories.map(c => `<option value="${c.id}">${c.description}</option>`).join('');
+            }
+        } catch (error) {
+            console.error('Ошибка загрузки категорий:', error);
+        }
+    }
+
+    // Загрузка ингредиентов
+    async function loadIngredients() {
+        try {
+            const response = await fetch(`${INGREDIENT_API}/allIngredients`);
+            if (response.ok) {
+                allIngredients = await response.json();
+            }
+        } catch (error) {
+            console.error('Ошибка загрузки ингредиентов:', error);
+        }
+    }
+
+    // Загрузка блюд
+    async function loadDishes() {
+        try {
+            const response = await fetch(`${DISH_API}/allDishes`);
+            if (!response.ok) throw new Error('Ошибка загрузки');
+
+            allDishes = await response.json();
+            renderDishes(allDishes);
+        } catch (error) {
+            console.error('Ошибка:', error);
+            showNotification('Ошибка загрузки блюд', 'error');
+        }
+    }
+
+    // Рендер блюд
+    function renderDishes(dishes) {
+        const grid = document.getElementById('dishesGrid');
+
+        if (dishes.length === 0) {
+            grid.innerHTML = '<div class="empty-state">🍽️ Блюда не найдены</div>';
+            return;
+        }
+
+        grid.innerHTML = dishes.map(dish => {
+            const category = allCategories.find(c => c.id === dish.categoryId);
+            const ingredients = dish.compositions?.slice(0, 3) || [];
+
+            return `
+                <div class="dish-card" onclick="openDishModal(${dish.id})">
+                    <div class="dish-header">
+                        <span class="dish-name">${dish.description}</span>
+                        <span class="dish-category">${category?.description || 'Без категории'}</span>
+                    </div>
+                    <div class="dish-info">
+                        <span class="dish-info-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M12 6v6l4 2"/>
+                            </svg>
+                            ${dish.cookingTime} мин
+                        </span>
+                        <span class="dish-info-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M12 6v6l4 2"/>
+                            </svg>
+                            ${dish.price} ₽
+                        </span>
+                        <span class="badge ${dish.available ? 'available' : 'unavailable'}">
+                            ${dish.available ? 'Доступно' : 'Недоступно'}
+                        </span>
+                    </div>
+                    ${ingredients.length > 0 ? `
+                        <div class="ingredients-preview">
+                            ${ingredients.map(ing => `<span class="ingredient-chip">${ing.ingredientName}</span>`).join('')}
+                            ${dish.compositions?.length > 3 ? `<span class="ingredient-chip">+${dish.compositions.length - 3}</span>` : ''}
+                        </div>
+                    ` : ''}
+                    <div class="card-actions">
+                        <button class="btn btn-edit" onclick="openEditModal(${dish.id})" ${!hasAccessToEdit ? 'disabled' : ''}>
+                            ✏️ Изменить
+                        </button>
+                        <button class="btn btn-delete" onclick="deleteDish(${dish.id})" ${!hasAccessToDelete ? 'disabled' : ''}>
+                            🗑️ Удалить
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+   // Замените существующую функцию openDishModal на эту исправленную версию
+async function openDishModal(dishId) {
+    try {
+        const response = await fetch(`${DISH_API}/dish?id=${dishId}`);
+        if (!response.ok) throw new Error('Ошибка загрузки');
+
+        const dish = await response.json();
+
+        // Используем showDishDetailsModal вместо прямого обращения к несуществующим элементам
+        showDishDetailsModal(dish);
+    } catch (error) {
+        console.error('Ошибка:', error);
+        showNotification('Ошибка загрузки состава блюда', 'error');
+    }
+}
+
+// Обновите функцию showDishDetailsModal, чтобы она использовала правильные стили
+function showDishDetailsModal(dish) {
+    const category = allCategories.find(c => c.id === dish.categoryId);
+
+    const modalHtml = `
+        <div class="modal-overlay" id="viewDishModal" style="display: flex;">
+            <div class="modal">
+                <div class="modal-header">
+                    <h2>${dish.description}</h2>
+                    <button class="modal-close" onclick="closeViewModal()">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 24px;">
+                        <div style="background: var(--gray-50); padding: 16px; border-radius: 16px;">
+                            <div style="font-size: 0.8rem; color: var(--gray-500); margin-bottom: 4px;">Категория</div>
+                            <div style="font-weight: 600;">${category?.description || 'Без категории'}</div>
+                        </div>
+                        <div style="background: var(--gray-50); padding: 16px; border-radius: 16px;">
+                            <div style="font-size: 0.8rem; color: var(--gray-500); margin-bottom: 4px;">Время готовки</div>
+                            <div style="font-weight: 600;">${dish.cookingTime} мин</div>
+                        </div>
+                        <div style="background: var(--gray-50); padding: 16px; border-radius: 16px;">
+                            <div style="font-size: 0.8rem; color: var(--gray-500); margin-bottom: 4px;">Цена</div>
+                            <div style="font-weight: 600;">${dish.price} ₽</div>
+                        </div>
+                        <div style="background: var(--gray-50); padding: 16px; border-radius: 16px;">
+                            <div style="font-size: 0.8rem; color: var(--gray-500); margin-bottom: 4px;">Статус</div>
+                            <div style="font-weight: 600;">
+                                <span class="badge ${dish.available ? 'available' : 'unavailable'}">
+                                    ${dish.available ? 'Доступно' : 'Недоступно'}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3 style="margin-bottom: 16px;">Состав блюда</h3>
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background: var(--gray-50);">
+                                    <th style="padding: 12px; text-align: left;">Ингредиент</th>
+                                    <th style="padding: 12px; text-align: left;">Количество</th>
+                                    <th style="padding: 12px; text-align: left;">Ед. изм.</th>
+                                    <th style="padding: 12px; text-align: left;">Цена за ед.</th>
+                                    <th style="padding: 12px; text-align: left;">Общая стоимость</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${dish.compositions?.map(comp => {
+                                    const totalPrice = comp.quantity * (comp.unitPrice || 0);
+                                    return `
+                                        <tr style="border-bottom: 1px solid var(--gray-200);">
+                                            <td style="padding: 12px;">${comp.ingredientName || 'Ингредиент'}</td>
+                                            <td style="padding: 12px;">${comp.quantity}</td>
+                                            <td style="padding: 12px;">${comp.unit || 'шт'}</td>
+                                            <td style="padding: 12px;">${comp.unitPrice ? comp.unitPrice.toFixed(2) : '0.00'} ₽</td>
+                                            <td style="padding: 12px;">${totalPrice.toFixed(2)} ₽</td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                            <tfoot>
+                                <tr style="background: var(--gray-50); font-weight: 600;">
+                                    <td colspan="4" style="padding: 12px; text-align: right;">Итого:</td>
+                                    <td style="padding: 12px;">
+                                        ${dish.compositions?.reduce((sum, comp) => sum + (comp.quantity * (comp.unitPrice || 0)), 0).toFixed(2)} ₽
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <div style="margin-top: 24px; display: flex; gap: 12px; justify-content: flex-end;">
+                        <button class="btn-secondary" onclick="closeViewModal()">Закрыть</button>
+                        ${hasAccessToEdit ? `
+                            <button class="btn-edit" onclick="openEditModal(${dish.id}); closeViewModal()">
+                                ✏️ Редактировать
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    // Удаляем предыдущее модальное окно просмотра, если есть
+    const oldModal = document.getElementById('viewDishModal');
+    if (oldModal) oldModal.remove();
+
+    // Добавляем новое
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+}
+function showDishDetailsModal(dish) {
+    const category = allCategories.find(c => c.id === dish.categoryId);
+
+    const modalHtml = `
+        <div class="modal-overlay" id="viewDishModal" style="display: flex;">
+            <div class="modal">
+                <div class="modal-header">
+                    <h2>${dish.description}</h2>
+                    <button class="modal-close" onclick="closeViewModal()">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 24px;">
+                        <div style="background: var(--gray-50); padding: 16px; border-radius: 16px;">
+                            <div style="font-size: 0.8rem; color: var(--gray-500); margin-bottom: 4px;">Категория</div>
+                            <div style="font-weight: 600;">${category?.description || 'Без категории'}</div>
+                        </div>
+                        <div style="background: var(--gray-50); padding: 16px; border-radius: 16px;">
+                            <div style="font-size: 0.8rem; color: var(--gray-500); margin-bottom: 4px;">Время готовки</div>
+                            <div style="font-weight: 600;">${dish.cookingTime} мин</div>
+                        </div>
+                        <div style="background: var(--gray-50); padding: 16px; border-radius: 16px;">
+                            <div style="font-size: 0.8rem; color: var(--gray-500); margin-bottom: 4px;">Цена</div>
+                            <div style="font-weight: 600;">${dish.price} ₽</div>
+                        </div>
+                        <div style="background: var(--gray-50); padding: 16px; border-radius: 16px;">
+                            <div style="font-size: 0.8rem; color: var(--gray-500); margin-bottom: 4px;">Статус</div>
+                            <div style="font-weight: 600;">
+                                <span class="badge ${dish.available ? 'available' : 'unavailable'}">
+                                    ${dish.available ? 'Доступно' : 'Недоступно'}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3 style="margin-bottom: 16px;">Состав блюда</h3>
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: var(--gray-50);">
+                                <th style="padding: 12px; text-align: left;">Ингредиент</th>
+                                <th style="padding: 12px; text-align: left;">Количество</th>
+                                <th style="padding: 12px; text-align: left;">Ед. изм.</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${dish.compositions?.map(comp => `
+                                <tr style="border-bottom: 1px solid var(--gray-200);">
+                                    <td style="padding: 12px;">${comp.ingredientName}</td>
+                                    <td style="padding: 12px;">${comp.quantity}</td>
+                                    <td style="padding: 12px;">${comp.unit}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+
+                    <div style="margin-top: 24px; display: flex; gap: 12px; justify-content: flex-end;">
+                        <button class="btn-secondary" onclick="closeViewModal()">Закрыть</button>
+                        <button class="btn-edit" onclick="openEditModal(${dish.id}); closeViewModal()">
+                            ✏️ Редактировать
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    // Удаляем предыдущее модальное окно просмотра, если есть
+    const oldModal = document.getElementById('viewDishModal');
+    if (oldModal) oldModal.remove();
+
+    // Добавляем новое
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+}
+
+function closeViewModal() {
+    const modal = document.getElementById('viewDishModal');
+    if (modal) modal.remove();
+}
+
+    // Фильтрация
+    function filterDishes() {
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        const categoryId = document.getElementById('categoryFilter').value;
+
+        let filtered = allDishes;
+
+        if (searchTerm) {
+            filtered = filtered.filter(d => d.description.toLowerCase().includes(searchTerm));
+        }
+
+        if (categoryId !== 'all') {
+            filtered = filtered.filter(d => d.categoryId == categoryId);
+        }
+
+        renderDishes(filtered);
+    }
+
+    // Обработчики поиска
+    let searchTimeout;
+    document.getElementById('searchInput').addEventListener('input', () => {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(filterDishes, 300);
+    });
+
+    document.getElementById('categoryFilter').addEventListener('change', filterDishes);
+
+    // Модальное окно создания/редактирования
+    function openCreateModal() {
+        if (!hasAccessToCreate) {
+            showNotification('Недостаточно прав для создания блюд', 'error');
+            return;
+        }
+
+        editingId = null;
+        document.getElementById('modalTitle').textContent = 'Создание блюда';
+        document.getElementById('dishId').value = '';
+        document.getElementById('dishName').value = '';
+        document.getElementById('dishCategory').value = '';
+        document.getElementById('dishCookingTime').value = '15';
+        document.getElementById('dishPrice').value = '0';
+        document.getElementById('dishAvailable').checked = true;
+        document.getElementById('compositionsContainer').innerHTML = '';
+        addCompositionRow();
+
+        document.getElementById('dishModal').style.display = 'flex';
+    }
+
+    async function openEditModal(id) {
+        if (!hasAccessToEdit) {
+            showNotification('Недостаточно прав для редактирования блюд', 'error');
+            return;
+        }
+
+        const dish = allDishes.find(d => d.id === id);
+        if (!dish) return;
+
+        editingId = id;
+        document.getElementById('modalTitle').textContent = 'Редактирование блюда';
+        document.getElementById('dishId').value = dish.id;
+        document.getElementById('dishName').value = dish.description;
+        document.getElementById('dishCategory').value = dish.categoryId;
+        document.getElementById('dishCookingTime').value = dish.cookingTime;
+        document.getElementById('dishPrice').value = dish.price;
+        document.getElementById('dishAvailable').checked = dish.available;
+
+        document.getElementById('compositionsContainer').innerHTML = '';
+        if (dish.compositions && dish.compositions.length > 0) {
+            dish.compositions.forEach(comp => {
+                addCompositionRow(comp.ingredientId, comp.quantity, comp.id);
+            });
+        } else {
+            addCompositionRow();
+        }
+
+        document.getElementById('dishModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+        document.getElementById('dishModal').style.display = 'none';
+    }
+
+    // Работа с ингредиентами
+    function addCompositionRow(ingredientId = '', quantity = 1, compositionId = null) {
+        const container = document.getElementById('compositionsContainer');
+        const rowId = Date.now() + Math.random();
+
+        const options = allIngredients.map(ing =>
+            `<option value="${ing.id}" ${ing.id == ingredientId ? 'selected' : ''}>${ing.description} (${ing.unit})</option>`
+        ).join('');
+
+        const row = document.createElement('div');
+        row.style.display = 'flex';
+        row.style.gap = '8px';
+        row.style.marginBottom = '8px';
+        row.dataset.id = rowId;
+        if (compositionId) row.dataset.compositionId = compositionId;
+
+        row.innerHTML = `
+            <select class="form-select" style="flex: 2;" data-ingredient>
+                <option value="">Выберите ингредиент</option>
+                ${options}
+            </select>
+            <input type="number" class="form-input" style="flex: 1;" value="${quantity}" step="0.01" min="0" data-quantity>
+            <button class="btn-icon" onclick="removeCompositionRow(this)" style="flex: 0 0 auto;">✕</button>
+        `;
+
+        container.appendChild(row);
+    }
+
+    function removeCompositionRow(btn) {
+        const row = btn.closest('[data-id]');
+        const compositionId = row.dataset.compositionId;
+
+        if (compositionId) {
+            if (!confirm('Удалить ингредиент из блюда?')) return;
+
+            fetch(`${COMPOSITION_API}/delete`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: parseInt(compositionId) })
+            }).then(response => {
+                if (response.ok) {
+                    row.remove();
+                    showNotification('Ингредиент удален', 'success');
+                } else {
+                    showNotification('Ошибка при удалении', 'error');
+                }
+            }).catch(() => showNotification('Ошибка при удалении', 'error'));
+        } else {
+            row.remove();
+        }
+    }
+
+    // Сохранение блюда
+    async function saveDish() {
+        const name = document.getElementById('dishName').value.trim();
+        const categoryId = document.getElementById('dishCategory').value;
+        const cookingTime = parseInt(document.getElementById('dishCookingTime').value);
+        const price = parseFloat(document.getElementById('dishPrice').value);
+        const available = document.getElementById('dishAvailable').checked;
+
+        if (!name) {
+            showNotification('Введите название блюда', 'error');
+            return;
+        }
+
+        if (!categoryId) {
+            showNotification('Выберите категорию', 'error');
+            return;
+        }
+
+        if (isNaN(cookingTime) || cookingTime < 1) {
+            showNotification('Введите корректное время приготовления', 'error');
+            return;
+        }
+
+        if (isNaN(price) || price < 0) {
+            showNotification('Введите корректную цену', 'error');
+            return;
+        }
+
+        const rows = document.querySelectorAll('#compositionsContainer > div');
+        const compositions = [];
+
+        for (const row of rows) {
+            const select = row.querySelector('[data-ingredient]');
+            const quantity = parseFloat(row.querySelector('[data-quantity]').value);
+
+            if (!select.value) {
+                showNotification('Выберите ингредиент для всех строк', 'error');
+                return;
+            }
+
+            if (isNaN(quantity) || quantity <= 0) {
+                showNotification('Введите корректное количество', 'error');
+                return;
+            }
+
+            compositions.push({
+                ingredientId: parseInt(select.value),
+                quantity: quantity
+            });
+        }
+
+        if (compositions.length === 0) {
+            showNotification('Добавьте хотя бы один ингредиент', 'error');
+            return;
+        }
+
+        const saveBtn = document.getElementById('saveBtn');
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = '⏳ Сохранение...';
+
+        try {
+            let dishId;
+
+            if (editingId) {
+                // Обновление блюда
+                const dishData = {
+                    id: editingId,
+                    description: name,
+                    categoryId: parseInt(categoryId),
+                    time: cookingTime,
+                    price: price,
+                    available: available
+                };
+
+                const response = await fetch(`${DISH_API}/update`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(dishData)
+                });
+
+                if (!response.ok) throw new Error('Ошибка обновления блюда');
+
+                const updatedDish = await response.json();
+                dishId = updatedDish.id;
+
+                // Получаем текущие составы
+                const currentDishResponse = await fetch(`${DISH_API}/dish?id=${dishId}`);
+                const currentDish = await currentDishResponse.json();
+                const existingCompositions = currentDish.compositions || [];
+
+                // Создаем карту существующих составов
+                const existingMap = new Map();
+                existingCompositions.forEach(comp => existingMap.set(comp.ingredientId, comp));
+
+                // Обновляем составы
+                for (const comp of compositions) {
+                    if (existingMap.has(comp.ingredientId)) {
+                        // Обновляем существующий
+                        const existing = existingMap.get(comp.ingredientId);
+                        await fetch(`${COMPOSITION_API}/update`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                id: existing.id,
+                                dishId: dishId,
+                                ingredientId: comp.ingredientId,
+                                quantity: comp.quantity
+                            })
+                        });
+                        existingMap.delete(comp.ingredientId);
+                    } else {
+                        // Создаем новый
+                        await fetch(`${COMPOSITION_API}/create`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                dishId: dishId,
+                                ingredientId: comp.ingredientId,
+                                quantity: comp.quantity
+                            })
+                        });
+                    }
+                }
+
+                // Удаляем лишние
+                for (const comp of existingMap.values()) {
+                    await fetch(`${COMPOSITION_API}/delete`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ id: comp.id })
+                    });
+                }
+
+            } else {
+                // Создание нового блюда
+                const dishData = {
+                    description: name,
+                    categoryId: parseInt(categoryId),
+                    time: cookingTime,
+                    price: price,
+                    available: available
+                };
+
+                const response = await fetch(`${DISH_API}/create`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(dishData)
+                });
+
+                if (!response.ok) throw new Error('Ошибка создания блюда');
+
+                const createdDish = await response.json();
+                dishId = createdDish.id;
+
+                // Создаем составы
+                for (const comp of compositions) {
+                    await fetch(`${COMPOSITION_API}/create`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            dishId: dishId,
+                            ingredientId: comp.ingredientId,
+                            quantity: comp.quantity
+                        })
+                    });
+                }
+            }
+
+            showNotification(editingId ? 'Блюдо обновлено' : 'Блюдо создано', 'success');
+            closeModal();
+            await loadDishes();
+
+        } catch (error) {
+            console.error('Ошибка:', error);
+            showNotification('Ошибка при сохранении', 'error');
+        } finally {
+            saveBtn.disabled = false;
+            saveBtn.innerHTML = 'Сохранить';
+        }
+    }
+
+    // Удаление блюда
+    async function deleteDish(id) {
+    if (!hasAccessToDelete) {
+        showNotification('Недостаточно прав для удаления', 'error');
+        return;
+    }
+
+    if (!confirm('Удалить это блюдо? Все связанные составы также будут удалены.')) return;
+
+    try {
+        console.log('Удаление блюда ID:', id);
+        console.log('URL:', `${DISH_API}/delete?id=${id}`);
+
+        const response = await fetch(`${DISH_API}/delete?id=${id}`, {
+            method: 'POST',  // или GET — смотри какой метод в контроллере
+            headers: { 'Content-Type': 'application/json' }
+            // body НЕ НУЖЕН!
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            console.error('Текст ошибки:', errorText);
+            throw new Error(`Ошибка удаления: ${response.status}`);
+        }
+
+        showNotification('Блюдо удалено', 'success');
+        await loadDishes();
+
+    } catch (error) {
+        console.error('Ошибка:', error);
+        showNotification('Ошибка при удалении', 'error');
+    }
+}
+    // Категории
+    function openAddCategoryModal() {
+        document.getElementById('categoryName').value = '';
+        document.getElementById('categoryModal').style.display = 'flex';
+    }
+
+    function closeCategoryModal() {
+        document.getElementById('categoryModal').style.display = 'none';
+    }
+
+    async function createCategory() {
+        const name = document.getElementById('categoryName').value.trim();
+        if (!name) {
+            showNotification('Введите название категории', 'error');
+            return;
+        }
+
+        try {
+            const response = await fetch(`${CATEGORY_API}/create`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: name })
+            });
+
+            if (!response.ok) throw new Error('Ошибка создания категории');
+
+            showNotification('Категория создана', 'success');
+            closeCategoryModal();
+            await loadCategories();
+
+        } catch (error) {
+            console.error('Ошибка:', error);
+            showNotification('Ошибка при создании категории', 'error');
+        }
+    }
+
+    // Уведомления
+    function showNotification(message, type = 'success') {
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+        notification.textContent = message;
+        document.body.appendChild(notification);
+
+        setTimeout(() => {
+            notification.remove();
+        }, 3000);
+    }
+
+    // Инициализация
+    loadCurrentUser();
+</script>
+</body>
+</html>
